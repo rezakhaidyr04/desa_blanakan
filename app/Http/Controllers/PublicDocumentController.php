@@ -17,6 +17,10 @@ class PublicDocumentController extends Controller
 
     public function download(PublicDocument $document)
     {
+        if (! $document->is_active) {
+            abort(404);
+        }
+
         if (! Storage::disk('public')->exists($document->file_path)) {
             return back()->with('error', 'File dokumen belum tersedia.');
         }

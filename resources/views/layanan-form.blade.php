@@ -241,12 +241,27 @@ function handleFiles(files) {
             previewHtml = `<div class="w-10 h-10 rounded-lg bg-slate-200 flex items-center justify-center flex-shrink-0"><svg class="w-5 h-5 ${color}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></div>`;
         }
 
-        let statusHtml = '';
-        if (!isAllowed) { statusHtml = `<span class="text-xs text-red-600 ml-auto">Format tidak valid</span>`; hasError = true; }
-        else if (isTooBig) { statusHtml = `<span class="text-xs text-red-600 ml-auto">Terlalu besar (${(file.size/1024/1024).toFixed(1)} MB)</span>`; hasError = true; }
-        else { statusHtml = `<span class="text-xs text-slate-400 ml-auto">${(file.size/1024).toFixed(0)} KB</span>`; }
+        let statusText = '';
+        let statusClass = 'text-xs text-slate-400 ml-auto';
+        if (!isAllowed) { statusText = 'Format tidak valid'; statusClass = 'text-xs text-red-600 ml-auto'; hasError = true; }
+        else if (isTooBig) { statusText = `Terlalu besar (${(file.size/1024/1024).toFixed(1)} MB)`; statusClass = 'text-xs text-red-600 ml-auto'; hasError = true; }
+        else { statusText = `${(file.size/1024).toFixed(0)} KB`; }
 
-        div.innerHTML = `${previewHtml}<div class="flex-1 min-w-0"><p class="text-sm font-medium text-slate-700 truncate">${file.name}</p></div>${statusHtml}`;
+        div.innerHTML = previewHtml;
+
+        const nameWrap = document.createElement('div');
+        nameWrap.className = 'flex-1 min-w-0';
+        const nameEl = document.createElement('p');
+        nameEl.className = 'text-sm font-medium text-slate-700 truncate';
+        nameEl.textContent = file.name;
+        nameWrap.appendChild(nameEl);
+
+        const statusEl = document.createElement('span');
+        statusEl.className = statusClass;
+        statusEl.textContent = statusText;
+
+        div.appendChild(nameWrap);
+        div.appendChild(statusEl);
         fileList.appendChild(div);
     });
 

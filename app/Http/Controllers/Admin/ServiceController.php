@@ -28,7 +28,7 @@ class ServiceController extends Controller
         ]);
 
         $data = $request->only(['name', 'icon', 'description', 'requirements', 'procedure', 'duration', 'cost', 'order']);
-        $data['slug'] = Str::slug($request->name);
+        $data['slug'] = $this->uniqueSlug($request->name);
         $data['is_active'] = $request->has('is_active');
         $data['order'] = $data['order'] ?? 0;
         $data['cost'] = $data['cost'] ?? 'Gratis';
@@ -52,7 +52,7 @@ class ServiceController extends Controller
         ]);
 
         $data = $request->only(['name', 'icon', 'description', 'requirements', 'procedure', 'duration', 'cost', 'order']);
-        $data['slug'] = Str::slug($request->name);
+        $data['slug'] = $this->uniqueSlug($request->name, $service->id);
         $data['is_active'] = $request->has('is_active');
 
         $service->update($data);
@@ -67,5 +67,23 @@ class ServiceController extends Controller
 
         return redirect()->route('admin.services.index')
             ->with('success', 'Layanan berhasil dihapus!');
+    }
+
+    private function uniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name) ?: 'layanan';
+        $slug = $base;
+        $suffix = 2;
+
+        while (
+            Service::where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = "{$base}-{$suffix}";
+            $suffix++;
+        }
+
+        return $slug;
     }
 }

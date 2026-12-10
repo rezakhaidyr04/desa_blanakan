@@ -89,12 +89,12 @@
                     </div>
                     <div>
                         <p class="text-sm font-semibold text-slate-700 mb-1">No. Telepon</p>
-                        <p class="text-slate-900">{{ $request->phone }}</p>
+                        <p class="text-slate-900">{{ $request->masked_phone }}</p>
                     </div>
-                    @if($request->email)
+                    @if($request->masked_email)
                     <div>
                         <p class="text-sm font-semibold text-slate-700 mb-1">Email</p>
-                        <p class="text-slate-900">{{ $request->email }}</p>
+                        <p class="text-slate-900">{{ $request->masked_email }}</p>
                     </div>
                     @endif
                     @if($request->purpose)
@@ -123,12 +123,28 @@
                         <svg class="w-5 h-5 text-green-600 mt-0.5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
-                        <div>
+                        <div class="flex-1">
                             <p class="text-sm font-semibold text-green-900 mb-1">Selesai</p>
                             <p class="text-sm text-green-800">Pengajuan Anda telah selesai diproses. {{ $request->processed_at ? 'Selesai pada ' . $request->processed_at->format('d M Y') : '' }}</p>
-                            @if($request->admin_notes)
-                            <p class="text-sm text-green-800 mt-2"><strong>Catatan:</strong> {{ $request->admin_notes }}</p>
+                            @if($request->letter_number)
+                                <p class="text-sm text-green-800 mt-1"><strong>Nomor Surat:</strong> {{ $request->letter_number }}</p>
                             @endif
+                            @if($request->admin_notes)
+                                <p class="text-sm text-green-800 mt-2"><strong>Catatan:</strong> {{ $request->admin_notes }}</p>
+                            @endif
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                @if($request->result_file)
+                                    <a href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('layanan.result', now()->addHours(2), ['serviceRequest' => $request->id]) }}"
+                                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-green-700 hover:bg-green-800 text-white text-xs font-semibold transition-colors">
+                                        Unduh Surat Jadi
+                                    </a>
+                                @endif
+                                <a href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('layanan.print', now()->addHours(2), ['serviceRequest' => $request->id]) }}"
+                                   target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-green-300 text-green-800 hover:bg-green-100 text-xs font-semibold transition-colors">
+                                    Cetak / Lihat Surat
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Search Modal
-    const searchToggle = document.getElementById('search-toggle');
+    const searchTriggers = document.querySelectorAll('[data-search-trigger], #search-toggle');
     const searchClose = document.getElementById('search-close');
     const searchModal = document.getElementById('search-modal');
     const searchPanel = document.getElementById('search-panel');
@@ -183,18 +183,20 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 300);
     };
 
-    if (searchToggle && searchModal && searchPanel) {
-        searchToggle.addEventListener('click', function () {
-            searchModal.classList.remove('hidden');
-            // Small delay to allow display:block to apply before opacity transition
-            setTimeout(() => {
-                searchModal.classList.remove('opacity-0');
-                searchPanel.classList.remove('-translate-y-full');
-            }, 10);
+    if (searchTriggers.length && searchModal && searchPanel) {
+        searchTriggers.forEach((trigger) => {
+            trigger.addEventListener('click', function () {
+                searchModal.classList.remove('hidden');
+                // Small delay to allow display:block to apply before opacity transition
+                setTimeout(() => {
+                    searchModal.classList.remove('opacity-0');
+                    searchPanel.classList.remove('-translate-y-full');
+                }, 10);
 
-            setTimeout(() => {
-                if (searchInput) searchInput.focus();
-            }, 50);
+                setTimeout(() => {
+                    if (searchInput) searchInput.focus();
+                }, 50);
+            });
         });
 
         if (searchClose) searchClose.addEventListener('click', closeSearch);

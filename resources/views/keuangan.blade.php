@@ -42,16 +42,44 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
         @php
             $cards = [
-                ['label' => 'Total Pendapatan', 'value' => $totalPendapatan, 'sub' => 'Anggaran ' . $year, 'color' => 'emerald', 'icon' => 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
-                ['label' => 'Realisasi Pendapatan', 'value' => $realPendapatan, 'sub' => $totalPendapatan > 0 ? round(($realPendapatan/$totalPendapatan)*100,1).'% dari anggaran' : '-', 'color' => 'teal', 'icon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
-                ['label' => 'Total Belanja', 'value' => $totalBelanja, 'sub' => 'Anggaran ' . $year, 'color' => 'orange', 'icon' => 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z'],
-                ['label' => 'Realisasi Belanja', 'value' => $realBelanja, 'sub' => $totalBelanja > 0 ? round(($realBelanja/$totalBelanja)*100,1).'% dari anggaran' : '-', 'color' => 'blue', 'icon' => 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
+                [
+                    'label' => 'Total Pendapatan',
+                    'value' => $totalPendapatan,
+                    'sub' => 'Anggaran ' . $year,
+                    'iconWrap' => 'bg-emerald-100 text-emerald-600',
+                    'subText' => 'text-emerald-600',
+                    'icon' => 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+                ],
+                [
+                    'label' => 'Realisasi Pendapatan',
+                    'value' => $realPendapatan,
+                    'sub' => $totalPendapatan > 0 ? round(($realPendapatan/$totalPendapatan)*100,1).'% dari anggaran' : '-',
+                    'iconWrap' => 'bg-teal-100 text-teal-600',
+                    'subText' => 'text-teal-600',
+                    'icon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+                ],
+                [
+                    'label' => 'Total Belanja',
+                    'value' => $totalBelanja,
+                    'sub' => 'Anggaran ' . $year,
+                    'iconWrap' => 'bg-orange-100 text-orange-600',
+                    'subText' => 'text-orange-600',
+                    'icon' => 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z',
+                ],
+                [
+                    'label' => 'Realisasi Belanja',
+                    'value' => $realBelanja,
+                    'sub' => $totalBelanja > 0 ? round(($realBelanja/$totalBelanja)*100,1).'% dari anggaran' : '-',
+                    'iconWrap' => 'bg-blue-100 text-blue-600',
+                    'subText' => 'text-blue-600',
+                    'icon' => 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+                ],
             ];
         @endphp
         @foreach($cards as $card)
         <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 hover:shadow-md transition-shadow">
             <div class="flex items-center justify-between mb-4">
-                <div class="w-10 h-10 bg-{{ $card['color'] }}-100 rounded-xl flex items-center justify-center text-{{ $card['color'] }}-600">
+                <div class="w-10 h-10 {{ $card['iconWrap'] }} rounded-xl flex items-center justify-center">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $card['icon'] }}"/></svg>
                 </div>
             </div>
@@ -59,7 +87,7 @@
                 Rp {{ number_format($card['value'], 0, ',', '.') }}
             </div>
             <div class="text-sm text-slate-500">{{ $card['label'] }}</div>
-            <div class="text-xs text-{{ $card['color'] }}-600 font-medium mt-1">{{ $card['sub'] }}</div>
+            <div class="text-xs {{ $card['subText'] }} font-medium mt-1">{{ $card['sub'] }}</div>
         </div>
         @endforeach
     </div>
@@ -74,18 +102,18 @@
         $sections = [
             ['key' => 'pendapatanGrouped', 'label' => 'Pendapatan Desa', 'type' => 'pendapatan',
              'desc' => 'Seluruh penerimaan uang melalui rekening kas desa.',
-             'color' => 'emerald', 'border' => 'border-emerald-500', 'bg' => 'bg-emerald-50'],
+             'badge' => 'text-emerald-700 bg-emerald-50', 'border' => 'border-emerald-500', 'bg' => 'bg-emerald-50'],
             ['key' => 'belanjaGrouped', 'label' => 'Belanja Desa', 'type' => 'belanja',
              'desc' => 'Pengeluaran dari rekening kas desa untuk membiayai program & kegiatan.',
-             'color' => 'orange', 'border' => 'border-orange-500', 'bg' => 'bg-orange-50'],
+             'badge' => 'text-orange-700 bg-orange-50', 'border' => 'border-orange-500', 'bg' => 'bg-orange-50'],
             ['key' => 'pembiayaanGrouped', 'label' => 'Pembiayaan Desa', 'type' => 'pembiayaan',
              'desc' => 'Penerimaan dan pengeluaran pembiayaan untuk menutup defisit/surplus.',
-             'color' => 'blue', 'border' => 'border-blue-500', 'bg' => 'bg-blue-50'],
+             'badge' => 'text-blue-700 bg-blue-50', 'border' => 'border-blue-500', 'bg' => 'bg-blue-50'],
         ];
     @endphp
 
     @foreach($sections as $section)
-        @php $varName = $section['key']; $grouped = $$varName; $color = $section['color']; @endphp
+        @php $varName = $section['key']; $grouped = $$varName; @endphp
         @if($grouped->isNotEmpty())
         <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-8">
             {{-- Section header --}}
@@ -107,13 +135,11 @@
                 @foreach($grouped as $category => $items)
                     @php
                         $catBudget = $items->sum('budget');
-                        $catReal   = $items->sum('realization');
-                        $catPct    = $catBudget > 0 && $catReal > 0 ? round(($catReal / $catBudget) * 100, 1) : 0;
                     @endphp
                     <div class="px-6 py-4">
                         {{-- Category label + total --}}
                         <div class="flex items-center justify-between mb-3">
-                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-{{ $color }}-700 bg-{{ $color }}-50 px-3 py-1 rounded-full">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide {{ $section['badge'] }} px-3 py-1 rounded-full">
                                 {{ $category }}
                             </span>
                             <span class="text-sm font-semibold text-slate-700">Rp {{ number_format($catBudget, 0, ',', '.') }}</span>
@@ -131,12 +157,12 @@
                                         <div class="text-sm text-slate-700 font-medium leading-snug">{{ $item->item }}</div>
                                         <div class="text-right flex-shrink-0">
                                             <div class="text-sm font-semibold text-slate-800">Rp {{ number_format($item->budget, 0, ',', '.') }}</div>
-                                            @if($item->realization)
+                                            @if(!is_null($item->realization))
                                                 <div class="text-xs text-slate-500">Realisasi: Rp {{ number_format($item->realization, 0, ',', '.') }}</div>
                                             @endif
                                         </div>
                                     </div>
-                                    @if($item->realization)
+                                    @if(!is_null($item->realization))
                                         <div class="flex items-center gap-3">
                                             <div class="flex-1 bg-slate-100 rounded-full h-1.5 overflow-hidden">
                                                 <div class="{{ $barColor }} h-1.5 rounded-full transition-all duration-500"

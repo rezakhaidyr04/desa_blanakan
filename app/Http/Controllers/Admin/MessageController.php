@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ReplyMessage;
 use App\Models\Message;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class MessageController extends Controller
 {
@@ -32,17 +35,27 @@ class MessageController extends Controller
 
     public function reply(Request $request, Message $message)
     {
-        $request->validate([
-            'reply' => 'required|min:10',
+        $validated = $request->validate([
+            'reply' => 'required|string|min:10|max:5000',
         ]);
 
-        $message->markAsReplied($request->reply);
+        $message->markAsReplied($validated['reply']);
 
-        // Di sini bisa ditambahkan pengiriman email balasan
-        // Mail::to($message->email)->send(new ReplyMessage($message));
+        try {
+            Mail::to($message->email)->send(new ReplyMessage($message));
 
-        return redirect()->route('admin.messages.show', $message)
-            ->with('success', 'Balasan berhasil dikirim!');
+            return redirect()->route('admin.messages.show', $message)
+                ->with('success', 'Balasan berhasil disimpan dan dikirim ke email pengirim!');
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim email balasan pesan kontak.', [
+                'message_id' => $message->id,
+                'email' => $message->email,
+                'error' => $e->getMessage(),
+            ]);
+
+            return redirect()->route('admin.messages.show', $message)
+                ->with('error', 'Balasan tersimpan di sistem, namun email gagal dikirim. Periksa konfigurasi SMTP.');
+        }
     }
 
     public function destroy(Message $message)

@@ -8,6 +8,8 @@ use Tests\TestCase;
 
 class ContactFormTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * Test that the contact page can be rendered.
      */

@@ -4,7 +4,7 @@
 <div class="bg-gradient-to-br from-slate-50 to-teal-50 py-16 md:py-24">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Lacak Status Pengajuan</h1>
-        <p class="text-slate-600">Masukkan NIK Anda untuk melihat status pengajuan layanan</p>
+        <p class="text-slate-600">Masukkan NIK dan 4 digit terakhir nomor telepon Anda untuk melihat status pengajuan</p>
     </div>
 </div>
 
@@ -15,10 +15,20 @@
             
             <div>
                 <label for="nik" class="block text-sm font-semibold text-slate-700 mb-2">Nomor Induk Kependudukan (NIK)</label>
-                <input type="text" id="nik" name="nik" value="{{ old('nik') }}" required maxlength="16" pattern="[0-9]{16}"
+                <input type="text" id="nik" name="nik" value="{{ old('nik') }}" required maxlength="16" pattern="[0-9]{16}" inputmode="numeric"
                     class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all"
                     placeholder="Masukkan 16 digit NIK">
                 @error('nik')
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label for="phone_last4" class="block text-sm font-semibold text-slate-700 mb-2">4 Digit Terakhir No. Telepon / WhatsApp</label>
+                <input type="text" id="phone_last4" name="phone_last4" value="{{ old('phone_last4') }}" required maxlength="4" pattern="[0-9]{4}" inputmode="numeric"
+                    class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all"
+                    placeholder="Contoh: 7890">
+                @error('phone_last4')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
             </div>

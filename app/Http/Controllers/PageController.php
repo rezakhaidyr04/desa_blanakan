@@ -12,6 +12,7 @@ use App\Models\Setting;
 use App\Models\Finance;
 use App\Models\VillageStatistic;
 use App\Models\Announcement;
+use App\Models\Post;
 
 class PageController extends Controller
 {
@@ -25,8 +26,10 @@ class PageController extends Controller
         $sliders = Slider::where('is_active', true)->orderBy('order')->get();
         $settings = $this->getSettings();
         $statistics = VillageStatistic::forHome();
+        $latestPosts = Post::latest()->take(3)->get();
+        $latestAnnouncements = Announcement::publicItems('pengumuman')->take(3);
 
-        return view('home', compact('sliders', 'settings', 'statistics'));
+        return view('home', compact('sliders', 'settings', 'statistics', 'latestPosts', 'latestAnnouncements'));
     }
 
     public function profil()

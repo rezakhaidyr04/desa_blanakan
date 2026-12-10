@@ -47,7 +47,7 @@
                     {{ $featured->title }}
                 </h2>
                 <div class="flex items-center text-slate-300 text-sm mb-6 gap-4">
-                    <span class="flex items-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg> {{ $featured->published_at->format('d M Y') }}</span>
+                    <span class="flex items-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg> {{ ($featured->published_at ?? $featured->created_at)?->format('d M Y') }}</span>
                     <span class="flex items-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg> {{ $featured->author }}</span>
                 </div>
                 <p class="text-slate-200 text-lg line-clamp-2 max-w-4xl">
@@ -71,7 +71,7 @@
             <div class="p-6">
                 <div class="flex items-center justify-between mb-3 text-xs text-slate-500">
                     <span class="font-semibold text-teal-600">{{ $post->category }}</span>
-                    <span>{{ $post->published_at->format('d M Y') }}</span>
+                    <span>{{ ($post->published_at ?? $post->created_at)?->format('d M Y') }}</span>
                 </div>
                 <h3 class="text-xl font-bold text-slate-900 mb-3 group-hover:text-teal-600 transition-colors">{{ $post->title }}</h3>
                 <p class="text-slate-600 text-sm line-clamp-3 mb-4">

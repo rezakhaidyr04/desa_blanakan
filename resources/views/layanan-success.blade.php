@@ -65,7 +65,7 @@
                     <ul class="text-sm text-amber-800 space-y-1">
                         <li>• Datangi kantor desa dengan membawa dokumen asli</li>
                         <li>• Jam pelayanan: Senin–Kamis 08:00–15:00, Jumat 08:00–11:00</li>
-                        <li>• Gunakan NIK <strong>{{ $serviceRequest->nik }}</strong> untuk cek status pengajuan Anda</li>
+                        <li>• Gunakan NIK <strong>{{ $serviceRequest->nik }}</strong> dan 4 digit terakhir nomor telepon untuk cek status pengajuan Anda</li>
                     </ul>
                 </div>
             </div>

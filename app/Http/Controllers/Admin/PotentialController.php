@@ -31,7 +31,7 @@ class PotentialController extends Controller
         ]);
 
         $data = $request->only(['name', 'category', 'description', 'location', 'contact', 'order']);
-        $data['slug'] = Str::slug($request->name);
+        $data['slug'] = $this->uniqueSlug($request->name);
         $data['is_active'] = $request->has('is_active');
         $data['order'] = $data['order'] ?? 0;
 
@@ -60,7 +60,7 @@ class PotentialController extends Controller
         ]);
 
         $data = $request->only(['name', 'category', 'description', 'location', 'contact', 'order']);
-        $data['slug'] = Str::slug($request->name);
+        $data['slug'] = $this->uniqueSlug($request->name, $potential->id);
         $data['is_active'] = $request->has('is_active');
 
         if ($request->hasFile('image')) {
@@ -85,5 +85,23 @@ class PotentialController extends Controller
 
         return redirect()->route('admin.potentials.index')
             ->with('success', 'Potensi desa berhasil dihapus!');
+    }
+
+    private function uniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name) ?: 'potensi';
+        $slug = $base;
+        $suffix = 2;
+
+        while (
+            Potential::where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = "{$base}-{$suffix}";
+            $suffix++;
+        }
+
+        return $slug;
     }
 }

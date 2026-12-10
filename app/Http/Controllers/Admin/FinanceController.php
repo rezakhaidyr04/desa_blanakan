@@ -24,27 +24,30 @@ class FinanceController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'year'     => 'required|digits:4|integer',
-            'type'     => 'required|in:pendapatan,belanja,pembiayaan',
-            'category' => 'required|max:255',
-            'item'     => 'required|max:255',
-            'budget'   => 'required|integer|min:0',
+        $validated = $request->validate([
+            'year'        => 'required|digits:4|integer',
+            'type'        => 'required|in:pendapatan,belanja,pembiayaan',
+            'category'    => 'required|max:255',
+            'item'        => 'required|max:255',
+            'budget'      => 'required|integer|min:0',
+            'realization' => 'nullable|integer|min:0',
+            'notes'       => 'nullable|string|max:2000',
+            'order'       => 'nullable|integer|min:0',
         ]);
 
         Finance::create([
-            'year'         => $request->year,
-            'type'         => $request->type,
-            'category'     => $request->category,
-            'item'         => $request->item,
-            'budget'       => $request->budget,
-            'realization'  => $request->realization ?: null,
-            'notes'        => $request->notes,
-            'order'        => $request->order ?? 0,
+            'year'         => $validated['year'],
+            'type'         => $validated['type'],
+            'category'     => $validated['category'],
+            'item'         => $validated['item'],
+            'budget'       => $validated['budget'],
+            'realization'  => $validated['realization'] ?? null,
+            'notes'        => $validated['notes'] ?? null,
+            'order'        => $validated['order'] ?? 0,
             'is_active'    => $request->boolean('is_active', true),
         ]);
 
-        return redirect()->route('admin.finances.index', ['year' => $request->year])
+        return redirect()->route('admin.finances.index', ['year' => $validated['year']])
                          ->with('success', 'Data keuangan berhasil ditambahkan.');
     }
 
@@ -56,23 +59,26 @@ class FinanceController extends Controller
 
     public function update(Request $request, Finance $finance)
     {
-        $request->validate([
-            'year'     => 'required|digits:4|integer',
-            'type'     => 'required|in:pendapatan,belanja,pembiayaan',
-            'category' => 'required|max:255',
-            'item'     => 'required|max:255',
-            'budget'   => 'required|integer|min:0',
+        $validated = $request->validate([
+            'year'        => 'required|digits:4|integer',
+            'type'        => 'required|in:pendapatan,belanja,pembiayaan',
+            'category'    => 'required|max:255',
+            'item'        => 'required|max:255',
+            'budget'      => 'required|integer|min:0',
+            'realization' => 'nullable|integer|min:0',
+            'notes'       => 'nullable|string|max:2000',
+            'order'       => 'nullable|integer|min:0',
         ]);
 
         $finance->update([
-            'year'         => $request->year,
-            'type'         => $request->type,
-            'category'     => $request->category,
-            'item'         => $request->item,
-            'budget'       => $request->budget,
-            'realization'  => $request->realization ?: null,
-            'notes'        => $request->notes,
-            'order'        => $request->order ?? 0,
+            'year'         => $validated['year'],
+            'type'         => $validated['type'],
+            'category'     => $validated['category'],
+            'item'         => $validated['item'],
+            'budget'       => $validated['budget'],
+            'realization'  => $validated['realization'] ?? null,
+            'notes'        => $validated['notes'] ?? null,
+            'order'        => $validated['order'] ?? 0,
             'is_active'    => $request->boolean('is_active'),
         ]);
 

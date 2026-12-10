@@ -2,8 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\PublicDocumentController as AdminPublicDocumentController;
 use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\OfficialController;
@@ -13,6 +15,7 @@ use App\Http\Controllers\Admin\PotentialController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\FinanceController;
+use App\Http\Controllers\Admin\VillageStatisticController;
 use App\Http\Controllers\AuthController as UserAuthController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\UserSettingController;
@@ -56,16 +59,16 @@ Route::get('/dokumen/{document}/download', [App\Http\Controllers\PublicDocumentC
 // User Auth Routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [UserAuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [UserAuthController::class, 'login'])->name('login.submit');
+    Route::post('/login', [UserAuthController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
 
     Route::get('/daftar', [UserAuthController::class, 'showRegisterForm'])->name('register');
-    Route::post('/daftar', [UserAuthController::class, 'register'])->name('register.submit');
+    Route::post('/daftar', [UserAuthController::class, 'register'])->middleware('throttle:10,1')->name('register.submit');
 
     // Forgot / Reset Password
     Route::get('/lupa-password', [UserAuthController::class, 'showForgotPasswordForm'])->name('password.request');
-    Route::post('/lupa-password', [UserAuthController::class, 'sendResetLink'])->name('password.email');
+    Route::post('/lupa-password', [UserAuthController::class, 'sendResetLink'])->middleware('throttle:5,1')->name('password.email');
     Route::get('/reset-password/{token}', [UserAuthController::class, 'showResetPasswordForm'])->name('password.reset');
-    Route::post('/reset-password', [UserAuthController::class, 'resetPassword'])->name('password.update');
+    Route::post('/reset-password', [UserAuthController::class, 'resetPassword'])->middleware('throttle:5,1')->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {
@@ -77,20 +80,22 @@ Route::middleware('auth')->group(function () {
 });
 
 // Contact Form Submission
-Route::post('/kontak', [App\Http\Controllers\ContactController::class, 'submit'])->name('kontak.submit');
+Route::post('/kontak', [App\Http\Controllers\ContactController::class, 'submit'])->middleware('throttle:10,1')->name('kontak.submit');
 
 // Service Request Routes
 Route::get('/layanan/ajukan/{type}', [App\Http\Controllers\ServiceRequestController::class, 'create'])->name('layanan.ajukan');
-Route::post('/layanan/ajukan', [App\Http\Controllers\ServiceRequestController::class, 'store'])->name('layanan.store');
-Route::get('/layanan/sukses/{serviceRequest}', [App\Http\Controllers\ServiceRequestController::class, 'success'])->name('layanan.success');
+Route::post('/layanan/ajukan', [App\Http\Controllers\ServiceRequestController::class, 'store'])->middleware('throttle:10,1')->name('layanan.store');
+Route::get('/layanan/sukses/{serviceRequest}', [App\Http\Controllers\ServiceRequestController::class, 'success'])->middleware('signed')->name('layanan.success');
 Route::get('/layanan/track', [App\Http\Controllers\ServiceRequestController::class, 'track'])->name('layanan.track');
-Route::post('/layanan/check-status', [App\Http\Controllers\ServiceRequestController::class, 'checkStatus'])->name('layanan.check-status');
+Route::post('/layanan/check-status', [App\Http\Controllers\ServiceRequestController::class, 'checkStatus'])->middleware('throttle:15,1')->name('layanan.check-status');
+Route::get('/layanan/hasil/{serviceRequest}', [App\Http\Controllers\ServiceRequestController::class, 'downloadResult'])->middleware('signed')->name('layanan.result');
+Route::get('/layanan/cetak/{serviceRequest}', [App\Http\Controllers\ServiceRequestController::class, 'print'])->middleware('signed')->name('layanan.print');
 
 // Admin Routes
 Route::prefix('admin')->name('admin.')->group(function () {
     // Legacy admin login (redirect to unified user login)
     Route::get('/login', fn () => redirect()->route('login'))->name('login');
-    Route::post('/login', [UserAuthController::class, 'login']);
+    Route::post('/login', [UserAuthController::class, 'login'])->middleware('throttle:10,1');
 
     // Authenticated admin routes
     Route::middleware(['auth', 'admin'])->group(function () {
@@ -99,6 +104,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         
         // Content Management
         Route::resource('posts', PostController::class)->except(['show']);
+        Route::resource('announcements', AnnouncementController::class)->except(['show']);
+        Route::resource('public-documents', AdminPublicDocumentController::class)->except(['show']);
         Route::resource('galleries', GalleryController::class)->except(['show']);
         Route::resource('sliders', SliderController::class)->except(['show']);
         
@@ -106,6 +113,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('officials', OfficialController::class)->except(['show']);
         Route::resource('services', ServiceController::class)->except(['show']);
         Route::resource('potentials', PotentialController::class)->except(['show']);
+        Route::resource('village-statistics', VillageStatisticController::class)->except(['show']);
         
         // Messages
         Route::get('messages', [MessageController::class, 'index'])->name('messages.index');
@@ -115,6 +123,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Service Requests (Pengajuan Layanan Online)
         Route::resource('service-requests', ServiceRequestController::class)->only(['index', 'show', 'update']);
+        Route::get('service-requests/{serviceRequest}/documents/{index}', [ServiceRequestController::class, 'downloadDocument'])->name('service-requests.document');
+        Route::get('service-requests/{serviceRequest}/result', [ServiceRequestController::class, 'downloadResult'])->name('service-requests.result');
+        Route::get('service-requests/{serviceRequest}/print', [ServiceRequestController::class, 'print'])->name('service-requests.print');
         
         // Settings
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');

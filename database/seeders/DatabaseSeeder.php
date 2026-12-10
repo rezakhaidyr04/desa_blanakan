@@ -21,6 +21,10 @@ class DatabaseSeeder extends Seeder
             GallerySeeder::class,
             ServiceSeeder::class,
             PotentialSeeder::class,
+            FinanceSeeder::class,
+            AnnouncementSeeder::class,
+            PublicDocumentSeeder::class,
+            VillageStatisticSeeder::class,
         ]);
     }
 }

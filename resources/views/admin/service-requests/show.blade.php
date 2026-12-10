@@ -1,108 +1,164 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Detail Pengajuan')
+@section('title', 'Detail Pengajuan #' . str_pad($serviceRequest->id, 4, '0', STR_PAD_LEFT))
 
 @section('content')
-<div class="max-w-4xl">
-    <a href="{{ route('admin.service-requests.index') }}" class="inline-flex items-center gap-2 text-slate-600 hover:text-slate-800 mb-6">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-        Kembali ke Daftar Pengajuan
-    </a>
+<div class="space-y-6">
+    {{-- Top Bar --}}
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <a href="{{ route('admin.service-requests.index') }}" class="btn-secondary w-fit">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            Kembali ke Daftar Pengajuan
+        </a>
 
-    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-        <!-- Header -->
-        <div class="p-6 border-b border-slate-200">
-            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                <div>
-                    <h3 class="font-semibold text-xl text-slate-800">{{ $serviceRequest->service_type_name }}</h3>
-                    <p class="text-slate-500 text-sm">Diajukan: {{ $serviceRequest->created_at->format('d M Y H:i') }} WIB</p>
-                    @if($serviceRequest->purpose)
-                        <p class="text-slate-500 text-sm">Keperluan: {{ ucwords(str_replace('_', ' ', $serviceRequest->purpose)) }}</p>
-                    @endif
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="{{ route('admin.service-requests.print', $serviceRequest) }}" target="_blank" rel="noopener noreferrer"
+               class="btn-primary">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                Cetak / Preview Surat
+            </a>
+            @if($serviceRequest->result_file)
+                <a href="{{ route('admin.service-requests.result', $serviceRequest) }}" target="_blank" rel="noopener noreferrer"
+                   class="btn-secondary">
+                    <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Lihat Surat Terunggah
+                </a>
+            @endif
+        </div>
+    </div>
+
+    {{-- Summary Header Card --}}
+    <div class="card">
+        <div class="p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
+                        #{{ str_pad($serviceRequest->id, 4, '0', STR_PAD_LEFT) }}
+                    </span>
+                    <h2 class="text-xl font-bold text-slate-800">{{ $serviceRequest->service_type_name }}</h2>
                 </div>
-                <div class="text-left md:text-right">
-                    @if($serviceRequest->status === 'pending')
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Menunggu</span>
-                    @elseif($serviceRequest->status === 'processing')
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Diproses</span>
-                    @elseif($serviceRequest->status === 'completed')
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Selesai</span>
-                    @else
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Ditolak</span>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 pt-1">
+                    <span>Diajukan: <strong class="text-slate-700">{{ $serviceRequest->created_at->format('d M Y, H:i') }} WIB</strong></span>
+                    @if($serviceRequest->letter_number)
+                        <span>No. Surat: <strong class="text-teal-700">{{ $serviceRequest->letter_number }}</strong></span>
                     @endif
-
                     @if($serviceRequest->processed_at)
-                        <p class="text-xs text-slate-500 mt-2">Selesai: {{ $serviceRequest->processed_at->format('d M Y H:i') }} WIB</p>
+                        <span>Selesai: <strong class="text-emerald-700">{{ $serviceRequest->processed_at->format('d M Y, H:i') }} WIB</strong></span>
                     @endif
                 </div>
             </div>
-        </div>
 
-        <!-- Content -->
-        <div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="space-y-4">
-                <div>
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pemohon</p>
-                    <p class="font-medium text-slate-800">{{ $serviceRequest->name }}</p>
-                    <p class="text-sm text-slate-600">NIK: {{ $serviceRequest->nik }}</p>
-                </div>
-
-                <div>
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kontak</p>
-                    <p class="text-sm text-slate-800">{{ $serviceRequest->phone }}</p>
-                    @if($serviceRequest->email)
-                        <p class="text-sm text-slate-800">{{ $serviceRequest->email }}</p>
-                    @endif
-                </div>
-
-                <div>
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Alamat</p>
-                    <p class="text-sm text-slate-700">{{ $serviceRequest->address }}</p>
-                </div>
-
-                @if($serviceRequest->notes)
-                    <div>
-                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Catatan Pemohon</p>
-                        <p class="text-sm text-slate-700">{{ $serviceRequest->notes }}</p>
-                    </div>
+            <div class="flex items-center gap-3">
+                @if($serviceRequest->status === 'pending')
+                    <span class="badge badge-yellow !px-3.5 !py-1.5 !text-xs">Menunggu Verifikasi</span>
+                @elseif($serviceRequest->status === 'processing')
+                    <span class="badge badge-blue !px-3.5 !py-1.5 !text-xs">Sedang Diproses</span>
+                @elseif($serviceRequest->status === 'completed')
+                    <span class="badge badge-green !px-3.5 !py-1.5 !text-xs">Selesai / Surat Terbit</span>
+                @else
+                    <span class="badge badge-red !px-3.5 !py-1.5 !text-xs">Ditolak</span>
                 @endif
             </div>
+        </div>
+    </div>
 
-            <div class="space-y-4">
-                <div>
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Dokumen Terlampir</p>
-                    @php
-                        $docs = $serviceRequest->documents ?? [];
-                    @endphp
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {{-- Left Column: Data Pemohon & Dokumen --}}
+        <div class="lg:col-span-7 min-w-0 space-y-6">
+            {{-- Identitas Pemohon --}}
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">Data Pemohon</h3>
+                        <p class="text-xs text-slate-400">Identitas lengkap warga yang mengajukan layanan</p>
+                    </div>
+                </div>
+                <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Nama Lengkap</p>
+                        <p class="font-semibold text-slate-800 mt-1">{{ $serviceRequest->name }}</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">NIK</p>
+                        <p class="font-mono font-semibold text-slate-800 mt-1">{{ $serviceRequest->nik }}</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Nomor Telepon / WA</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <p class="text-sm font-medium text-slate-800">{{ $serviceRequest->phone }}</p>
+                            @php
+                                $waNumber = preg_replace('/\D+/', '', (string) $serviceRequest->phone);
+                                if (str_starts_with($waNumber, '0')) {
+                                    $waNumber = '62' . substr($waNumber, 1);
+                                }
+                            @endphp
+                            @if($waNumber)
+                                <a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener noreferrer"
+                                   class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 hover:bg-emerald-100">
+                                    Chat WA
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Email</p>
+                        <p class="text-sm text-slate-700 mt-1">{{ $serviceRequest->email ?: '-' }}</p>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Alamat Lengkap</p>
+                        <p class="text-sm text-slate-700 mt-1 leading-relaxed">{{ $serviceRequest->address }}</p>
+                    </div>
+                    @if($serviceRequest->purpose)
+                        <div class="sm:col-span-2">
+                            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Keperluan</p>
+                            <p class="text-sm font-medium text-slate-800 mt-1">{{ ucwords(str_replace('_', ' ', $serviceRequest->purpose)) }}</p>
+                        </div>
+                    @endif
+                    @if($serviceRequest->notes)
+                        <div class="sm:col-span-2 p-4 rounded-xl bg-slate-50 border border-slate-100">
+                            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Catatan Pemohon</p>
+                            <p class="text-sm text-slate-700 mt-1">{{ $serviceRequest->notes }}</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
 
+            {{-- Dokumen Lampiran Pemohon --}}
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">Dokumen Persyaratan Pemohon</h3>
+                        <p class="text-xs text-slate-400">Berkas yang diunggah warga saat mengajukan</p>
+                    </div>
+                </div>
+                <div class="p-6">
+                    @php $docs = $serviceRequest->documents ?? []; @endphp
                     @if(count($docs) === 0)
-                        <p class="text-sm text-slate-500">Tidak ada dokumen dilampirkan.</p>
+                        <div class="text-center py-6 text-sm text-slate-400">
+                            Tidak ada dokumen persyaratan yang dilampirkan.
+                        </div>
                     @else
-                        <div class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             @foreach($docs as $doc)
                                 @php
                                     $path = $doc['path'] ?? null;
                                     $name = $doc['name'] ?? 'Dokumen';
                                     $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
                                     $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'webp']);
+                                    $docUrl = $path ? route('admin.service-requests.document', [$serviceRequest, $loop->index]) : null;
                                 @endphp
-                                <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
-                                    @if($isImage && $path)
-                                        <img src="{{ Storage::url($path) }}" alt="{{ $name }}" class="w-full max-h-48 object-cover">
+                                <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col">
+                                    @if($isImage && $docUrl)
+                                        <a href="{{ $docUrl }}" target="_blank" rel="noopener noreferrer" class="block bg-slate-200/50">
+                                            <img src="{{ $docUrl }}" alt="{{ $name }}" class="w-full h-40 object-cover hover:opacity-95 transition-opacity">
+                                        </a>
                                     @endif
-                                    <div class="flex items-center justify-between gap-3 px-3 py-2">
-                                        <div class="min-w-0 flex items-center gap-2">
-                                            @if(!$isImage)
-                                                <svg class="w-4 h-4 text-red-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/></svg>
-                                            @else
-                                                <svg class="w-4 h-4 text-teal-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                            @endif
-                                            <p class="text-sm font-medium text-slate-800 truncate">{{ $name }}</p>
-                                        </div>
-                                        @if($path)
-                                            <a href="{{ Storage::url($path) }}" target="_blank"
-                                               class="flex-shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-700 text-xs font-medium transition-colors">
-                                                {{ $isImage ? 'Lihat Foto' : 'Unduh' }}
+                                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-white mt-auto border-t border-slate-100">
+                                        <p class="text-xs font-medium text-slate-700 truncate">{{ $name }}</p>
+                                        @if($docUrl)
+                                            <a href="{{ $docUrl }}" target="_blank" rel="noopener noreferrer"
+                                               class="flex-shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-700 text-xs font-semibold transition-colors">
+                                                {{ $isImage ? 'Lihat' : 'Unduh' }}
                                             </a>
                                         @endif
                                     </div>
@@ -111,37 +167,71 @@
                         </div>
                     @endif
                 </div>
+            </div>
+        </div>
 
-                <div class="p-5 rounded-xl border border-slate-200 bg-white">
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Ubah Status</p>
-                    <form action="{{ route('admin.service-requests.update', $serviceRequest) }}" method="POST" class="space-y-4">
-                        @csrf
-                        @method('PUT')
-
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-2">Status</label>
-                            <select name="status" class="w-full px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700">
-                                <option value="pending" {{ $serviceRequest->status === 'pending' ? 'selected' : '' }}>Menunggu</option>
-                                <option value="processing" {{ $serviceRequest->status === 'processing' ? 'selected' : '' }}>Diproses</option>
-                                <option value="completed" {{ $serviceRequest->status === 'completed' ? 'selected' : '' }}>Selesai</option>
-                                <option value="rejected" {{ $serviceRequest->status === 'rejected' ? 'selected' : '' }}>Ditolak</option>
-                            </select>
-                            @error('status')
-                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-2">Catatan Admin (opsional)</label>
-                            <textarea name="admin_notes" rows="4" class="w-full px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700" placeholder="Contoh: Silakan lengkapi fotokopi KK...">{{ old('admin_notes', $serviceRequest->admin_notes) }}</textarea>
-                            @error('admin_notes')
-                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <button class="w-full px-4 py-3 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-medium">Simpan Perubahan</button>
-                    </form>
+        {{-- Right Column: Proses & Penerbitan Surat --}}
+        <div class="lg:col-span-5 min-w-0">
+            <div class="card sticky top-20">
+                <div class="card-header">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">Proses &amp; Penerbitan Surat</h3>
+                        <p class="text-xs text-slate-400">Atur status, nomor surat, dan file hasil</p>
+                    </div>
                 </div>
+                <form action="{{ route('admin.service-requests.update', $serviceRequest) }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-5">
+                    @csrf
+                    @method('PUT')
+
+                    <div>
+                        <label for="status" class="label">Status Pengajuan</label>
+                        <select id="status" name="status" class="input">
+                            <option value="pending" {{ $serviceRequest->status === 'pending' ? 'selected' : '' }}>Menunggu</option>
+                            <option value="processing" {{ $serviceRequest->status === 'processing' ? 'selected' : '' }}>Diproses</option>
+                            <option value="completed" {{ $serviceRequest->status === 'completed' ? 'selected' : '' }}>Selesai (Surat Terbit)</option>
+                            <option value="rejected" {{ $serviceRequest->status === 'rejected' ? 'selected' : '' }}>Ditolak</option>
+                        </select>
+                        @error('status')
+                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="letter_number" class="label">Nomor Surat</label>
+                        <input type="text" id="letter_number" name="letter_number"
+                               value="{{ old('letter_number', $serviceRequest->letter_number) }}"
+                               class="input"
+                               placeholder="Otomatis jika dikosongkan saat Selesai">
+                        <p class="text-[11px] text-slate-400 mt-1">Contoh: 470/001/DS-BLN/XII/2026</p>
+                        @error('letter_number')
+                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="result_file" class="label">Upload File Surat Jadi (Opsional)</label>
+                        <input type="file" id="result_file" name="result_file" accept=".pdf,.jpg,.jpeg,.png"
+                               class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 border border-slate-200 rounded-xl p-1.5 cursor-pointer">
+                        <p class="text-[11px] text-slate-400 mt-1">PDF/JPG/PNG maks. 4MB. Warga dapat mengunduhnya di halaman Lacak Status.</p>
+                        @error('result_file')
+                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="admin_notes" class="label">Catatan Admin (Opsional)</label>
+                        <textarea id="admin_notes" name="admin_notes" rows="4" class="input"
+                                  placeholder="Contoh: Surat dapat diambil di kantor desa atau diunduh langsung...">{{ old('admin_notes', $serviceRequest->admin_notes) }}</textarea>
+                        @error('admin_notes')
+                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <button type="submit" class="btn-primary w-full py-3">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        Simpan Perubahan
+                    </button>
+                </form>
             </div>
         </div>
     </div>
